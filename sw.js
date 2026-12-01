@@ -1,18 +1,23 @@
-const CACHE = 'rdpeverk-v3';
+const CACHE = 'rdpeverk-v4';
+const APP_SHELL = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(['./', './index.html', './manifest.json']))
+      .then(cache => cache.addAll(APP_SHELL.map(url => new Request(new URL(url, self.registration.scope), { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all([caches.delete('rdpeverk-v1'), caches.delete('rdpeverk-v2')]).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key.startsWith('rdpeverk-v') && key !== CACHE)
+      .map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {
   if (event.request.mode !== 'navigate') return;
-  event.respondWith(fetch(event.request).catch(() => caches.open(CACHE).then(cache => cache.match('./'))));
+  event.respondWith(fetch(event.request, { cache: 'no-store' })
+    .catch(() => caches.open(CACHE).then(cache => cache.match('./'))));
 });
