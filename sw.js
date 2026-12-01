@@ -1,4 +1,4 @@
-const CACHE = 'rdpeverk-v2';
+const CACHE = 'rdpeverk-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.delete('rdpeverk-v1').then(() => self.clients.claim()));
+  event.waitUntil(Promise.all([caches.delete('rdpeverk-v1'), caches.delete('rdpeverk-v2')]).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {
