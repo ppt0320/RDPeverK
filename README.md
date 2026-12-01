@@ -1,5 +1,5 @@
-# RDPeverK
-Registro diario de producción. PWA sencilla, local, con registro por producto/cantidad, historial y generación de imagen para compartir.
+# MAU$PD
 
-## Publicar
-Sube los archivos a un repositorio GitHub llamado `RDPeverK` y habilita GitHub Pages desde Settings > Pages > Deploy from branch > main > root.
+Registro diario de producción. Los reportes se guardan automáticamente por fecha en este dispositivo y se pueden borrar desde el historial. La aplicación genera una imagen para compartir por WhatsApp.
+
+[Aplicación publicada](https://ppt0320.github.io/RDPeverK/)

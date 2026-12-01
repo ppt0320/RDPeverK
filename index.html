@@ -1,8 +1,122 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><title>RDPeverK</title><link rel="manifest" href="manifest.json"><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><meta name="apple-mobile-web-app-title" content="MAU$PD"><title>MAU$PD</title><link rel="manifest" href="manifest.json"><style>
 :root{--bg:#0b1512;--panel:#14231e;--green:#a8edbd;--text:#f2f7f4;--muted:#9eb3a8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}main{max-width:650px;margin:auto;padding:20px}.head{display:flex;align-items:center;gap:14px;margin-bottom:22px}.logo{background:#18382b;border:1px solid #315b46;padding:12px 16px;border-radius:16px;color:var(--green);font-weight:900;font-size:20px}.sub{color:var(--muted);font-size:13px}.panel{background:var(--panel);border:1px solid #263a32;border-radius:18px;padding:16px;margin:14px 0}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #344a40;border-radius:12px;background:#0e1b16;color:white;font:inherit}button{border:0;border-radius:12px;padding:13px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#10251f}.secondary{background:#263a32;color:white}.danger{background:#4a2528;color:#ffd7d7}.row{display:flex;gap:10px}.row>*{flex:1}.products{margin-top:12px}.item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2a3a33}.item:last-child{border:0}.qty{color:var(--green);font-weight:800}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:var(--green)}.actions button{width:100%;margin-top:10px}.small{font-size:12px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:20px}.hide{display:none}
-</style></head><body><main><div class="head"><div class="logo">RDP<br>everK</div><div><h1 style="margin:0">RDPeverK</h1><div class="sub">Registro diario de producción</div></div></div>
+</style></head><body><main><div class="head"><div class="logo">MAU$<br>PD</div><div><h1 style="margin:0">MAU$PD</h1><div class="sub">Registro diario de producción</div></div></div>
 <div class="panel"><label>Fecha del reporte</label><input type="date" id="date"><label>Producto / clave</label><input id="code" placeholder="Ej. M418" autocapitalize="characters"><div class="row"><div><label>Cantidad</label><input id="qty" type="number" min="0" step="any" placeholder="20"></div><div><label>Unidad</label><select id="unit"><option>Cajas</option><option>Piezas</option><option>Pallets</option><option>Kg</option><option>Toneladas</option><option>Otro</option></select></div></div><button class="primary" style="width:100%;margin-top:14px" id="add">+ Agregar producto</button></div>
 <div class="panel"><h3 style="margin-top:0">Productos del día</h3><div id="list" class="products"></div><div class="total" style="padding-top:12px"><span>Total registrado</span><span id="total">0</span></div><label>Observaciones (opcional)</label><textarea id="notes" rows="3" placeholder="Notas del día..."></textarea></div>
-<div class="actions"><button class="primary" id="share" >Generar y compartir imagen</button><button class="secondary" id="save">Guardar reporte en historial</button><button class="secondary" id="historyBtn">Ver reportes anteriores</button></div><div id="history" class="panel hide"></div><p class="small" style="text-align:center">RDPeverK · Registro diario</p></main><script>
-const $=id=>document.getElementById(id);let entries=[],saved=JSON.parse(localStorage.getItem('rdpeverk-history')||'[]');$('date').value=new Date().toISOString().slice(0,10);function render(){ $('list').innerHTML=entries.length?entries.map((e,i)=>`<div class="item"><div><b>${esc(e.code)}</b><div class="small">${esc(e.unit)}</div></div><div class="qty">${fmt(e.qty)} <button class="danger" style="padding:5px 9px;margin-left:8px" onclick="removeItem(${i})">×</button></div></div>`).join(''):'<div class="empty">Agrega los productos fabricados hoy</div>'; $('total').textContent=fmt(entries.reduce((s,e)=>s+Number(e.qty),0));}function fmt(n){return Number(n).toLocaleString('es-MX',{maximumFractionDigits:2})}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.removeItem=i=>{entries.splice(i,1);render()};$('add').onclick=()=>{let code=$('code').value.trim().toUpperCase(),qty=Number($('qty').value);if(!code||!Number.isFinite(qty)||qty<=0){alert('Escribe una clave de producto y una cantidad válida.');return}entries.push({code,qty,unit:$('unit').value});$('code').value='';$('qty').value='';$('code').focus();render()};function report(){return {date:$('date').value,entries:[...entries],notes:$('notes').value,total:entries.reduce((s,e)=>s+Number(e.qty),0)}}$('save').onclick=()=>{if(!entries.length)return alert('Agrega al menos un producto.');let r=report();saved.unshift(r);localStorage.setItem('rdpeverk-history',JSON.stringify(saved));alert('Reporte guardado en este dispositivo.');};$('historyBtn').onclick=()=>{let h=$('history');h.classList.toggle('hide');h.innerHTML='<h3>Reportes anteriores</h3>'+ (saved.length?saved.map((r,i)=>`<div class="item"><div><b>${r.date}</b><div class="small">${r.entries.map(e=>`${esc(e.code)}: ${fmt(e.qty)} ${esc(e.unit)}`).join(' · ')}</div></div><button class="danger" onclick="delHist(${i})">Eliminar</button></div>`).join(''):'<div class="empty">Sin reportes guardados</div>')};window.delHist=i=>{saved.splice(i,1);localStorage.setItem('rdpeverk-history',JSON.stringify(saved));$('historyBtn').click();$('historyBtn').click()};$('share').onclick=async()=>{if(!entries.length)return alert('Agrega al menos un producto.');let r=report(),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=Math.max(800,460+r.entries.length*100+(r.notes?130:0));let c=canvas.getContext('2d');c.fillStyle='#10251f';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#18382b';c.roundRect(55,45,970,canvas.height-90,36);c.fill();c.fillStyle='#a8edbd';c.font='bold 62px Arial';c.fillText('RDPeverK',100,145);c.fillStyle='#fff';c.font='bold 40px Arial';c.fillText('REPORTE DIARIO DE PRODUCCIÓN',100,220);c.fillStyle='#c4d6cc';c.font='30px Arial';c.fillText(new Date(r.date+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}),100,280);let y=370;c.fillStyle='#a8edbd';c.font='bold 32px Arial';c.fillText('PRODUCTO',110,y);c.fillText('CANTIDAD',760,y);y+=35;c.strokeStyle='#456456';c.lineWidth=2;c.beginPath();c.moveTo(100,y);c.lineTo(980,y);c.stroke();y+=65;c.fillStyle='#fff';c.font='34px Arial';r.entries.forEach(e=>{c.fillText(e.code,110,y);c.fillText(`${fmt(e.qty)} ${e.unit}`,760,y);y+=90});y+=15;c.strokeStyle='#456456';c.beginPath();c.moveTo(100,y);c.lineTo(980,y);c.stroke();y+=70;c.fillStyle='#a8edbd';c.font='bold 38px Arial';c.fillText('TOTAL REGISTRADO',110,y);c.fillText(fmt(r.total),760,y);if(r.notes){y+=90;c.fillStyle='#fff';c.font='bold 30px Arial';c.fillText('OBSERVACIONES',110,y);y+=45;c.font='28px Arial';let words=r.notes.split(' '),line='';for(let w of words){let test=line+w+' ';if(c.measureText(test).width>850){c.fillText(line,110,y);y+=38;line=w+' '}else line=test}c.fillText(line,110,y)}c.fillStyle='#c4d6cc';c.font='22px Arial';c.fillText('Registro diario de producción',110,canvas.height-100);canvas.toBlob(async blob=>{let file=new File([blob],`RDPeverK-${r.date}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'RDPeverK'})}catch(e){}}else{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();alert('Imagen descargada. Puedes adjuntarla en WhatsApp.')}},'image/png')};render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+<div class="actions"><button class="primary" id="share" >Generar y compartir imagen</button><p class="small" id="saveStatus" role="status">El reporte se guarda automáticamente en este dispositivo.</p><button class="secondary" id="historyBtn">Ver historial</button></div><div id="history" class="panel hide"></div><p class="small" style="text-align:center">MAU$PD · Registro diario</p></main><script>
+const $ = id => document.getElementById(id);
+const historyKey = 'rdpeverk-history';
+const dateInput = $('date');
+const notesInput = $('notes');
+const historyPanel = $('history');
+const saveStatus = $('saveStatus');
+let entries = [];
+let saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
+const today = new Date();
+const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+let selectedDate = localToday.toISOString().slice(0, 10);
+
+function fmt(number) {
+  return Number(number).toLocaleString('es-MX', {maximumFractionDigits: 2});
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, character =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]
+  );
+}
+
+function total() {
+  return entries.reduce((sum, entry) => sum + Number(entry.qty), 0);
+}
+
+function report() {
+  return {date: selectedDate, entries: [...entries], notes: notesInput.value, total: total()};
+}
+
+function render() {
+  $('list').innerHTML = entries.length ? entries.map((entry, index) =>
+    `<div class="item"><div><b>${esc(entry.code)}</b><div class="small">${esc(entry.unit)}</div></div>
+    <div class="qty">${fmt(entry.qty)} <button class="danger" style="padding:5px 9px;margin-left:8px"
+    aria-label="Quitar ${esc(entry.code)}" onclick="removeItem(${index})">×</button></div></div>`
+  ).join('') : '<div class="empty">Agrega los productos fabricados hoy</div>';
+  $('total').textContent = fmt(total());
+}
+
+function renderHistory() {
+  historyPanel.innerHTML = '<h3>Historial de reportes</h3>' + (saved.length ? saved.map((item, index) =>
+    `<div class="item"><div><b>${esc(item.date)}</b><div class="small">${item.entries.map(entry =>
+      `${esc(entry.code)}: ${fmt(entry.qty)} ${esc(entry.unit)}`).join(' · ')}</div></div>
+    <button class="danger" onclick="deleteReport(${index})">Borrar</button></div>`
+  ).join('') : '<div class="empty">Sin reportes guardados</div>');
+}
+
+function writeHistory(next) {
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(next));
+  } catch {
+    saveStatus.textContent = 'No se pudo actualizar el historial en este dispositivo.';
+    return false;
+  }
+  saved = next;
+  renderHistory();
+  return true;
+}
+
+function saveReport() {
+  const index = saved.findIndex(item => item.date === selectedDate);
+  if (index === -1 && !entries.length && !notesInput.value.trim()) return;
+  const next = [...saved];
+  const current = report();
+  if (index === -1) next.unshift(current);
+  else next[index] = current;
+  if (writeHistory(next)) saveStatus.textContent = 'Reporte guardado automáticamente en este dispositivo.';
+}
+
+function loadReport() {
+  dateInput.value = selectedDate;
+  const current = saved.find(item => item.date === selectedDate);
+  entries = current ? [...current.entries] : [];
+  notesInput.value = current?.notes ?? '';
+  saveStatus.textContent = current ? 'Reporte guardado en este dispositivo.' :
+    'El reporte se guarda automáticamente en este dispositivo.';
+  render();
+}
+
+dateInput.onchange = () => {
+  selectedDate = dateInput.value || selectedDate;
+  loadReport();
+};
+notesInput.oninput = saveReport;
+window.removeItem = index => {
+  entries.splice(index, 1);
+  render();
+  saveReport();
+};
+$('add').onclick = () => {
+  const code = $('code').value.trim().toUpperCase();
+  const qty = Number($('qty').value);
+  if (!code || !Number.isFinite(qty) || qty <= 0) {
+    alert('Escribe una clave de producto y una cantidad válida.');
+    return;
+  }
+  entries.push({code, qty, unit: $('unit').value});
+  $('code').value = '';
+  $('qty').value = '';
+  $('code').focus();
+  render();
+  saveReport();
+};
+$('historyBtn').onclick = () => {
+  historyPanel.classList.toggle('hide');
+  renderHistory();
+};
+window.deleteReport = index => {
+  const item = saved[index];
+  if (!item || !confirm(`¿Borrar el reporte del ${item.date}?`)) return;
+  const current = saved.find(report => report.date === selectedDate);
+  if (writeHistory(saved.filter((_, position) => position !== index)) && item === current) loadReport();
+};
+loadReport();
+$('share').onclick=async()=>{if(!entries.length)return alert('Agrega al menos un producto.');let r=report(),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=Math.max(800,460+r.entries.length*100+(r.notes?130:0));let c=canvas.getContext('2d');c.fillStyle='#10251f';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#18382b';c.roundRect(55,45,970,canvas.height-90,36);c.fill();c.fillStyle='#a8edbd';c.font='bold 62px Arial';c.fillText('MAU$PD',100,145);c.fillStyle='#fff';c.font='bold 40px Arial';c.fillText('REPORTE DIARIO DE PRODUCCIÓN',100,220);c.fillStyle='#c4d6cc';c.font='30px Arial';c.fillText(new Date(r.date+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}),100,280);let y=370;c.fillStyle='#a8edbd';c.font='bold 32px Arial';c.fillText('PRODUCTO',110,y);c.fillText('CANTIDAD',760,y);y+=35;c.strokeStyle='#456456';c.lineWidth=2;c.beginPath();c.moveTo(100,y);c.lineTo(980,y);c.stroke();y+=65;c.fillStyle='#fff';c.font='34px Arial';r.entries.forEach(e=>{c.fillText(e.code,110,y);c.fillText(`${fmt(e.qty)} ${e.unit}`,760,y);y+=90});y+=15;c.strokeStyle='#456456';c.beginPath();c.moveTo(100,y);c.lineTo(980,y);c.stroke();y+=70;c.fillStyle='#a8edbd';c.font='bold 38px Arial';c.fillText('TOTAL REGISTRADO',110,y);c.fillText(fmt(r.total),760,y);if(r.notes){y+=90;c.fillStyle='#fff';c.font='bold 30px Arial';c.fillText('OBSERVACIONES',110,y);y+=45;c.font='28px Arial';let words=r.notes.split(' '),line='';for(let w of words){let test=line+w+' ';if(c.measureText(test).width>850){c.fillText(line,110,y);y+=38;line=w+' '}else line=test}c.fillText(line,110,y)}c.fillStyle='#c4d6cc';c.font='22px Arial';c.fillText('Registro diario de producción',110,canvas.height-100);canvas.toBlob(async blob=>{let file=new File([blob],`MAU$PD-${r.date}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'MAU$PD'})}catch(e){}}else{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();alert('Imagen descargada. Puedes adjuntarla en WhatsApp.')}},'image/png')};if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
