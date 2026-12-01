@@ -1,4 +1,4 @@
-const CACHE = 'rdpeverk-v5';
+const CACHE = 'rdpeverk-v6';
 const APP_SHELL = ['./', './index.html', './manifest.json?v=5', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
